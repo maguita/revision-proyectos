@@ -54,23 +54,29 @@ Cada proyecto ahorra unos 15 minutos por día (unas 5 horas por mes) y el manten
 
 ```mermaid
 flowchart LR
-  T[Schedule diario / Webhook GET] --> P[Leer Projects Sheet]
-  P --> AL[Leer Action Logs de hoy] --> F[Filtrar Pendientes]
-  F --> H[Reglas fijas: vencidos y feriados]
-  F --> FE[Obtener Feriados - ArgentinaDatos]
-  F --> L[Limit 1] --> R[Buscar Reglas - Pinecone] --> JR[Juntar Reglas] --> HR{Hay Reglas}
+  T["Schedule diario o Webhook GET"] --> P["Leer Projects Sheet"]
+  P --> AL["Leer Action Logs de hoy"]
+  AL --> F["Filtrar Pendientes"]
+  F --> H["Reglas fijas: vencidos y feriados"]
+  F --> FE["Obtener Feriados (ArgentinaDatos)"]
+  F --> L["Limit 1"]
+  L --> R["Buscar Reglas (Pinecone)"]
+  R --> JR["Juntar Reglas"]
+  JR --> HR{"Hay Reglas?"}
   FE --> H
-  H --> M[Sumar Reglas a Hallazgos]
-  HR -- true --> M
-  HR -- false --> E1[Stop and Error]
-  M --> HH{Hay Hallazgo} --> A[AI Agent de riesgos + tool Updates Log]
-  A --> C[Code: parsear JSON] --> V{Validar Decision y Fuente}
-  V -- false --> RM[Marcar Revisión Manual]
-  V -- true --> LOG[Actions Log: append or update por ID]
+  H --> M["Sumar Reglas a Hallazgos"]
+  HR -->|true| M
+  HR -->|false| E1["Stop and Error"]
+  M --> HH{"Hay Hallazgo?"}
+  HH -->|true| A["AI Agent de riesgos + tool Updates Log"]
+  A --> C["Code: parsear JSON"]
+  C --> V{"Decision y Fuente validas?"}
+  V -->|false| RM["Marcar Revision Manual"]
+  V -->|true| LOG["Actions Log: append or update por ID"]
   RM --> LOG
-  LOG --> S{Switch por Decision}
-  S -- Faltan Datos --> MP[Mail al PM]
-  S -- Urgente --> MD[Mail resumen al director]
+  LOG --> S{"Switch por Decision"}
+  S -->|Faltan Datos| MP["Mail al PM"]
+  S -->|Urgente| MD["Mail resumen al director"]
 ```
 
 ## 4\. Modelo y RAG
