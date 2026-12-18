@@ -52,7 +52,7 @@ Cada proyecto ahorra unos 15 minutos por día (unas 5 horas por mes) y el manten
 
 ## 3\. Arquitectura
 
-```
+```mermaid
 flowchart LR
   T[Schedule diario / Webhook GET] --> P[Leer Projects Sheet]
   P --> AL[Leer Action Logs de hoy] --> F[Filtrar Pendientes]
