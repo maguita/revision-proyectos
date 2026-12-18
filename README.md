@@ -1,4 +1,4 @@
-# Detección de riesgos en proyectos de implementación
+# Detección de riesgos en proyectos
 
 Autora: Magali Ickowicz \| Comision: 97435 \| Version 1.0
 
