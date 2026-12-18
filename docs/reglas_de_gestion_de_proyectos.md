@@ -1,8 +1,8 @@
-# **Reglas de gestión de proyectos de implementación**
+# **Reglas de gestión de proyectos**
 
 Identificador: REG-GESTION · Versión 1.2 · Fecha: 2026-12-14
 
-Este documento define las reglas que usa el equipo de gestión de proyectos de implementación para evaluar el estado de los proyectos registrados en el Projects Tracker. Lo mantiene el director del área.
+Este documento define las reglas que usa el equipo de gestión de proyectos para evaluar el estado de los proyectos registrados en el Projects Tracker. Lo mantiene el director del área.
 
 ## **Stages de un proyecto**
 
