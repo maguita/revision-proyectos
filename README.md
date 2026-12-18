@@ -79,6 +79,24 @@ flowchart LR
   S -->|Urgente| MD["Mail resumen al director"]
 ```
 
+Fuentes de entrada:
+- **Projects Tracker** en Google Sheets: hojas Projects, Updates Log, Actions Log y Users.
+- API pública de feriados **ArgentinaDatos** (no requiere autenticación).
+- Documento **REG-GESTION** indexado en Pinecone.
+
+### Que se resuelve sin IA
+Antes de llegar al agente, el flujo hace los chequeos que son simples comparaciones de datos. Se queda con los proyectos que tienen cargada la fecha del proximo mileston (Next Milestone Date), marca los que tienen la fecha vencida o caen en un día feriado, y arma cada hallazgo con la misma estructura sin importar su tipo. También descarta los proyectos que ya se procesaron ese día, para no duplicar trabajo.
+
+### Porque hace falta un agente?
+Decidir si un hallazgo es urgente no se puede resolver comparando campos. Depende de analizar lo que dicen las Notes y el Updates Log, que son texto libre escritos por los PMs. Por ejemplo, un milestone vencido no es urgente si el PM ya explicó el atraso en un update reciente, y sí lo es si las notas mencionan un escalamiento o blocker. El agente lee eso textos, consulta el Updates Log del proyecto y cuando lo necesita aplicas las reglas en el orden que indica el documento.
+
+### Workflows:
+
+1. **Revisión Diaria**: flujo principal. Lo dispara el Schedule Trigger todos los días, o un GET al Webhook para correrlo a demanda.
+2. **Ingesta de Reglas**: con un trigger manual, lee el documento REG-GESTION, lo divide en fragmentos y los carga en Pinecone. Se corre a demanda cada vez que cambian las reglas.
+3. **Chat**: lo dispara un mensaje (Chat Trigger de n8n o Webhook POST). Identifica a quien escribe en la hoja Users, rechaza a quien no esta registrado y pasa la consulta a un segundo agente con dos tools: `consultar_proyectos` y `consultar_reglas` (Pinecone).
+**4. Leer Tracker**: subworkflow que usa la tool `consultar_proyectos`. Lee el tracker, aplica los permisos por rol y agrega a cada proyecto la ultima decision del Action Log.
+
 ## 4\. Modelo y RAG
 
 ## 5\. Requisitos y puesta en marcha
