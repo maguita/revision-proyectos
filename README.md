@@ -27,6 +27,7 @@ El área de gestión de proyectos registra sus proyectos en una planilla con dos
 - Si a un proyecto le faltan datos, el PM recibe un mail y los completa en el tracker.  
 - Si un hallazgo es urgente, el director recibe el mail al final de la corrida y decide qué hacer.  
 - Si en el chat preguntan algo que no está en el tracker, ni en las reglas o excede el dominio, el asistente responde que no tiene esa información y deriva al director del área.
+- Si el formato de la respuesta del agente no es válido, se manda al director un mail con subject "Revisión manual requerida" con el código de proyecto, el PM y el hallazgo, y el proyecto se vuelve a evaluar en la próxima corrida.
 
 ## 2\. Caso de negocio y ROI
 
