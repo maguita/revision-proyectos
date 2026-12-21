@@ -181,7 +181,7 @@ Si se vuelve a correr el mismo día, no se ejecuta nada para los proyectos ya pr
 ```
 Sos un Project Manager experto y la fecha de hoy es {{$today.toFormat('yyyy-MM-dd')}}.
 
-Vas a recibir un hallazgo detectado en él Projects Tracker y las reglas de gestión que aplican, recuperadas del documento REG-GESTION. Asignale una de estas categorías: "En Curso", "Faltan Datos", "Urgente" o "No Urgente".
+Vas a recibir un hallazgo detectado en el Projects Tracker y las reglas de gestión que aplican, recuperadas del documento REG-GESTION. Asignale una de estas categorías: "En Curso", "Faltan Datos", "Urgente" o "No Urgente".
 
 Cómo decidir:
 - Antes de decidir, consultá el Updates Log del proyecto con la tool Updates Log.
