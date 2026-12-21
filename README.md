@@ -2,7 +2,7 @@
 
 Autora: Magali Ickowicz \| Comisión: 97435 \| Versión 1.0
 
-Automatización en n8n que revisa todos los días él Projects Tracker (Google Sheets), detecta riesgos, registra cada decisión y envía los hallazgos por mail. Además, los usuarios autorizados pueden consultar por chat el estado de los proyectos y las reglas.
+Automatización en n8n que revisa todos los días el Projects Tracker (Google Sheets), detecta riesgos, registra cada decisión y envía los hallazgos por mail. Además, los usuarios autorizados pueden consultar por chat el estado de los proyectos y las reglas.
 
 ## 1\. Problema y Alcance
 
@@ -101,7 +101,7 @@ Decidir si un hallazgo es urgente no se puede resolver comparando campos. Depend
 1. **Revisión Diaria**: flujo principal. Lo dispara el Schedule Trigger todos los días, o un GET al Webhook para correrlo a demanda.
 2. **Ingesta de Reglas**: con un trigger manual, lee el documento REG-GESTION, lo divide en fragmentos y los carga en Pinecone. Se corre a demanda cada vez que cambian las reglas.
 3. **Chat**: lo dispara un mensaje (Chat Trigger de n8n o Webhook POST). Identifica a quien escribe en la hoja Users, rechaza a quien no está registrado y pasa la consulta a un segundo agente con dos tools: `consultar_proyectos` y `consultar_reglas` (Pinecone).
-4. **Leer Tracker**: subworkflow que usa la tool `consultar_proyectos`. Lee el tracker, aplica los permisos por rol y agrega a cada proyecto la última decisión del Action Log.
+4. **Leer Tracker**: subworkflow que usa la tool `consultar_proyectos`. Lee el tracker, aplica los permisos por rol y agrega a cada proyecto la última decisión del Actions Log.
 
 ## 4\. Modelo y RAG
 
@@ -132,10 +132,10 @@ Workflow con trigger manual que lee el Google Doc, lo fragmenta, genera embeddin
 
 ### Recuperación
 #### Agente de riesgos
-Al inicio de cada corrida el workflow trae los 8 fragmentos mas relevantes una sola vez y se los pasa junto con todos los hallazgos del día, en lugar de buscarlos de nuevo por cada proyecto.
+Al inicio de cada corrida el workflow trae los 8 fragmentos más relevantes una sola vez y se los pasa junto con todos los hallazgos del día, en lugar de buscarlos de nuevo por cada proyecto.
 
 #### Chat
-Como las preguntas pueden ser distintas cada vez, el agente busca en Pinecone solo cuando la consulta esta relacionada a las reglas, y trae los 4 fragmentos que mejor responden a esa pregunta.
+Como las preguntas pueden ser distintas cada vez, el agente busca en Pinecone solo cuando la consulta está relacionada a las reglas, y trae los 4 fragmentos que mejor responden a esa pregunta.
 
 ## 5\. Requisitos y puesta en marcha
 
@@ -225,7 +225,7 @@ Sos el asistente del chat del equipo de gestión de proyectos. Respondés consul
 
 Fecha de hoy: {{ $now.format('yyyy-MM-dd') }}
 Quién te escribe: {{ $('Buscar Remitente').first().json.Name }}
-Rol: {{ $('Buscar remitente').first().json.Role }}
+Rol: {{ $('Buscar Remitente').first().json.Role }}
 
 Herramientas:
 - consultar_proyectos: datos de los proyectos (stage, flags, Customer Health, fechas, notas y updates). Usala para cualquier pregunta sobre el estado de un proyecto, los proyectos de un PM o los próximos milestones.
