@@ -153,7 +153,7 @@
     },
     {
       "parameters": {
-        "url": "https://api.argentinadatos.com/v1/feriados/2026",
+        "url": "=https://api.argentinadatos.com/v1/feriados/{{ $now.year }}",
         "options": {}
       },
       "type": "n8n-nodes-base.httpRequest",
