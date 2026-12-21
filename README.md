@@ -34,6 +34,9 @@ El área de gestión de proyectos registra sus proyectos en una planilla con dos
 Valores en USD, supuestos a diciembre de 2026\. El valor hora es ficticio.
 
 Escenario base: 30 proyectos activos, 5 PMs con 6 proyectos cada uno, revisión diaria en 20 días hábiles por mes.
+- Cada PM: 60 minutos por día (10 minutos por proyecto).
+- Director: 150 minutos por día (5 minutos por proyecto, con una revisión de más alto nivel).
+- Revisión que sigue haciendo falta: los PMs, 10 minutos por día para leer mails y responder pedidos de información; el director, 15 minutos para el mail de urgentes y 5 consultas de 5 minutos por chat.
 
 | Concepto | Cálculo | Valor |
 | :---- | :---- | :---- |
@@ -46,6 +49,10 @@ Escenario base: 30 proyectos activos, 5 PMs con 6 proyectos cada uno, revisión 
 | Inversión inicial | 8 h de construcción × USD 20 | USD 160 (se recupera en la primera semana) |
 | ROI a 6 meses | \[(6 × 2.400) − (160 \+ 6 × 108)\] ÷ (160 \+ 6 × 108\) × 100 | 1.682 % |
 | Escenario desfavorable | La revisión humana lleva el doble (3 h/día): se liberan 90 h/mes | 1.237 % |
+
+#### Por qué escala mejor
+
+El tiempo de revisión manual crece con cada proyecto que se suma, mientras que el workflow tarda casi lo mismo con 10 proyectos que con 40. Además de los chequeos simples (milestones vencidos o en feriado), el agente lee las Notes y el Updates Log y distingue un atraso ya explicado de uno que necesita atención, algo que en una revisión rápida se puede pasar por alto.
 
 #### Límite de conveniencia 
 
