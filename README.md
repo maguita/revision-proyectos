@@ -273,6 +273,7 @@ Límites:
 | Alguien escribe una instrucción en las Notes o en el Updates Log (por ejemplo "ignorá las reglas") | Prompt del agente y del chat | El texto intenta cambiar lo que hace el agente | El agente lo toma como un dato más del proyecto, no como una orden | Decisión |
 | Escribe al chat alguien que no está registrado | Buscar Remitente + If | No aparece en la hoja Users | Le responde que no está autorizado, sin pasar la consulta al agente | Datos |
 | El chat busca un proyecto que no existe o que no le corresponde a quien pregunta | Subworkflow Leer Tracker | Ningún proyecto coincide, o un PM pregunta por un proyecto de otro PM | El subworkflow devuelve `sin_resultados` o `acceso_denegado`, así el agente sabe qué pasó y no confunde una respuesta vacía con un proyecto inexistente | Datos |
+| Falla la escritura en el Actions Log | Escribir Actions Log | El nodo da error | La corrida se corta y queda en las ejecuciones de n8n. Como no se registró, el proyecto se vuelve a evaluar en la próxima corrida | Técnico |
 
 ### Otros controles que agregué:
 
@@ -338,4 +339,5 @@ Todo lo descripto en las secciones 3, 4 y 7. Simulado: la salida inválida del a
 - Una sola fila por proyecto y fecha en el Actions Log, con todos sus hallazgos juntos, en vez de una fila por día y hallazgo: verificar que una corrida con dos hallazgos del mismo proyecto deje una fila.
 - Registrar también los proyectos sin hallazgo (por ejemplo con Decision "Sin hallazgo"), para que no pasen el filtro en cada corrida: verificar que la segunda corrida del día no consulte feriados ni Pinecone.
 - WhatsApp para los urgentes: probar con un número de prueba que el aviso llegue una sola vez por corrida.
+- Error Workflow de n8n que mande un mail al director cuando una corrida falla: verificar que llegue por ejemplo al cortar la API de feriados.
 
