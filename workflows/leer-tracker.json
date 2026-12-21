@@ -1,0 +1,232 @@
+{
+  "name": "Leer Tracker",
+  "nodes": [
+    {
+      "parameters": {
+        "workflowInputs": {
+          "values": [
+            {
+              "name": "requester_name"
+            },
+            {
+              "name": "requester_role"
+            },
+            {
+              "name": "project_id"
+            },
+            {
+              "name": "pm_name"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        0,
+        0
+      ],
+      "id": "9db31a9f-a580-434b-be9a-3760acd635ff",
+      "name": "When Executed by Another Workflow"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Datos de quien pregunta y de la consulta, desde el trigger\nconst input = $('When Executed by Another Workflow').first().json;\nconst role = (input.requester_role || '').trim();\nconst requester = (input.requester_name || '').trim();\nconst projectId = (input.project_id || '').trim().toUpperCase();\nconst pmName = (input.pm_name || '').trim();\n\n// Columnas que no se le pasan al modelo\nconst excluded = ['Customer Name', 'Dev', 'QA'];\nconst clean = (row) => {\n  const out = {};\n  for (const [key, value] of Object.entries(row)) {\n    if (!excluded.includes(key) && key !== 'row_number') out[key] = value;\n  }\n  return out;\n};\n\nlet projects = $input.all().map(item => item.json);\n\n// Rol desconocido: no se devuelve nada\nif (role !== 'PM' && role !== 'Director') {\n  return [{ json: { status: 'acceso_denegado', message: 'Rol no autorizado.' } }];\n}\n\n// Un PM solo ve sus proyectos\nif (role === 'PM') {\n  if (projectId) {\n    const project = projects.find(p => p['Project ID'] === projectId);\n    if (project && project['PM'] !== requester) {\n      return [{ json: { status: 'acceso_denegado', message: `El proyecto ${projectId} no está asignado a ${requester}.` } }];\n    }\n  }\n  if (pmName && pmName !== requester) {\n    return [{ json: { status: 'acceso_denegado', message: 'Un PM solo puede consultar sus propios proyectos.' } }];\n  }\n  projects = projects.filter(p => p['PM'] === requester);\n}\n\n// Filtros opcionales de la consulta\nif (projectId) projects = projects.filter(p => p['Project ID'] === projectId);\nif (pmName && role === 'Director') projects = projects.filter(p => p['PM'] === pmName);\n\nif (projects.length === 0) {\n  return [{ json: { status: 'sin_resultados', message: 'No se encontraron proyectos para esta consulta.' } }];\n}\n\nreturn projects.map(p => ({ json: { status: 'ok', ...clean(p) } }));"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        448,
+        0
+      ],
+      "id": "32ccc046-fcbc-406e-b3bb-e13e865dbbae",
+      "name": "Filtrar Proyectos"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "TU_ID_PROJECTS_TRACKER",
+          "mode": "list",
+          "cachedResultName": "Projects Tracker",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/TU_ID_PROJECTS_TRACKER/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Projects",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/TU_ID_PROJECTS_TRACKER/edit#gid=0"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        224,
+        0
+      ],
+      "id": "da8674f2-ef21-4146-86a8-9345b68e98eb",
+      "name": "Leer Proyectos",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "2NK7M5nAOlY3dkly",
+          "name": "Google Sheets account 3"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "TU_ID_PROJECTS_TRACKER",
+          "mode": "list",
+          "cachedResultName": "Projects Tracker",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/TU_ID_PROJECTS_TRACKER/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1001,
+          "mode": "list",
+          "cachedResultName": "Updates Log",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/TU_ID_PROJECTS_TRACKER/edit#gid=1001"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        672,
+        0
+      ],
+      "id": "01d2cd4a-8aa3-43ec-953d-79a064528abc",
+      "name": "Leer Updates Log",
+      "executeOnce": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "2NK7M5nAOlY3dkly",
+          "name": "Google Sheets account 3"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const projects = $('Filtrar Proyectos').all().map(item => item.json);\n\n// Si hubo acceso denegado o no hubo resultados, se devuelve ese mensaje tal cual\nif (projects.length === 1 && projects[0].status !== 'ok') {\n  return [{ json: projects[0] }];\n}\n\nconst updates = $('Leer Updates Log').all().map(item => item.json);\n\n// Decisiones de la última corrida del Actions Log\nconst acciones = $input.all().map(item => item.json).filter(a => a['Project ID']);\nconst ultimaCorrida = acciones.reduce((max, a) => (String(a.Fecha) > max ? String(a.Fecha) : max), '');\nconst decisiones = acciones.filter(a => String(a.Fecha) === ultimaCorrida);\n\nconst result = projects.map(project => {\n  const { status, ...data } = project;\n  const projectUpdates = updates\n    .filter(u => u['Project ID'] === project['Project ID'])\n    .map(u => ({ Date: u['Date'], 'Updated By': u['Updated By'], Update: u['Update'] }))\n    .sort((a, b) => (a.Date < b.Date ? 1 : -1));\n\n  // Decisión de la última corrida para este proyecto (si tuvo hallazgos)\n  const d = decisiones.find(a => a['Project ID'] === project['Project ID']);\n  const revision = d\n    ? { Decision: d.Decision, 'Tipo de Hallazgo': d['Tipo de Hallazgo'], Motivo: d.Motivo, Evidencia: d.Evidencia, Regla: d.Regla }\n    : 'Sin hallazgos en la última revisión';\n\n  return { ...data, 'Updates Log': projectUpdates, 'Última Revisión': revision };\n});\n\nreturn [{ json: {\n  status: 'ok',\n  fecha_ultima_revision: ultimaCorrida || 'Todavía no hay revisiones',\n  cantidad: result.length,\n  proyectos: result\n} }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1120,
+        0
+      ],
+      "id": "cd49fb84-fb38-4241-bd06-3048a5ac126c",
+      "name": "Armar Respuesta"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "TU_ID_PROJECTS_TRACKER",
+          "mode": "list",
+          "cachedResultName": "Projects Tracker",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/TU_ID_PROJECTS_TRACKER/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 565561825,
+          "mode": "list",
+          "cachedResultName": "Actions Log",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/TU_ID_PROJECTS_TRACKER/edit#gid=565561825"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        896,
+        0
+      ],
+      "id": "1572ad9c-cc4d-42fa-a7a6-02f1ae9d5780",
+      "name": "Get row(s) in sheet",
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "2NK7M5nAOlY3dkly",
+          "name": "Google Sheets account 3"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When Executed by Another Workflow": {
+      "main": [
+        [
+          {
+            "node": "Leer Proyectos",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filtrar Proyectos": {
+      "main": [
+        [
+          {
+            "node": "Leer Updates Log",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Leer Proyectos": {
+      "main": [
+        [
+          {
+            "node": "Filtrar Proyectos",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Leer Updates Log": {
+      "main": [
+        [
+          {
+            "node": "Get row(s) in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet": {
+      "main": [
+        [
+          {
+            "node": "Armar Respuesta",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "ef62928f-e012-4024-9524-28833475e7a3",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "86e40738f2ca10a11b13cea7c7cdf8f13d3d071e743010716304ad498c76fc3e"
+  },
+  "nodeGroups": [],
+  "id": "uy5a3vXU6CkOBrw5",
+  "tags": []
+}
