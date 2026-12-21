@@ -58,11 +58,15 @@ flowchart LR
   T["Schedule diario o Webhook GET"] --> P["Leer Projects Sheet"]
   P --> AL["Leer Action Logs de hoy"]
   AL --> F["Filtrar Pendientes"]
-  F --> H["Reglas fijas: vencidos y feriados"]
-  F --> FE["Obtener Feriados (ArgentinaDatos)"]
-  F --> L["Limit 1"]
+  F --> HP{"Hay Pendientes?"}
+  HP -->|false| NP["Sin pendientes"]
+  HP -->|true| H["Reglas fijas: vencidos y feriados"]
+  HP -->|true| FE["Obtener Feriados (ArgentinaDatos)"]
+  HP -->|true| L["Llamar a Pinecone 1 sola vez"]
   L --> R["Buscar Reglas (Pinecone)"]
-  R --> JR["Juntar Reglas"]
+  R --> MR["Merge (Append) con el ítem de Llamar a Pinecone"]
+  L --> MR
+  MR --> JR["Juntar Reglas"]
   JR --> HR{"Hay Reglas?"}
   FE --> H
   H --> M["Sumar Reglas a Hallazgos"]
@@ -73,8 +77,9 @@ flowchart LR
   A --> C["Code: parsear JSON"]
   C --> V{"Decision y Fuente validas?"}
   V -->|false| RM["Marcar Revision Manual"]
+  RM --> BD["Buscar Mail Director"]
+  BD --> MRM["Mail Revision Manual"]
   V -->|true| LOG["Actions Log: append or update por ID"]
-  RM --> LOG
   LOG --> S{"Switch por Decision"}
   S -->|Faltan Datos| MP["Mail al PM"]
   S -->|Urgente| MD["Mail resumen al director"]
@@ -139,7 +144,7 @@ n8n Cloud, version 3.6.8
 
 ### Credenciales
 1. Google Sheets OAuth2
-2. Google Docs OAuth2
+2. Google Drive OAuth2
 3. Gmail OAuth2
 4. Google Gemini (API key)
 5. Pinecone (API key)
@@ -152,11 +157,12 @@ n8n Cloud, version 3.6.8
 
 1. Hacer una copia de la planilla de ejemplo [Projects Tracker](https://docs.google.com/spreadsheets/d/1ormE5wkiRvZZ8wd32nDkRkULh_JzZFH5b04Xnylqqak/edit?usp=sharing) (File → Make a copy). En la hoja Users, reemplazar los mails por direcciones propias.
 2. Crear en Pinecone un índice de 3072 dimensiones con métrica cosine, sin document schema. Para crear el indice: realizar un POST a `https://api.pinecone.io/indexes` con el header `X-Pinecone-Api-Version: 2026-04`.
-3. Importar los dos workflows en n8n y asignar en cada nodo las credenciales, la planilla y el índice.
-4. En la tool consultar_proyectos, elegir el workflow Leer Tracker.
-5. Correr la rama de ingesta (trigger manual) para cargar las reglas en Pinecone.
-6. Correr la revisión diaria desde el Schedule Trigger o con un GET al webhook.
-7. Hacer una consulta al chat desde el chat de n8n.
+3. Importar los dos workflows en n8n y asignar en cada nodo las credenciales y el índice.
+4. En los nodos de Google Sheets, reemplazar TU_ID_PROJECTS_TRACKER por el ID de a copia de la planilla, y en Download file TU_ID_DOC_REGLAS por el ID del documento de reglas.
+5. En la tool consultar_proyectos, elegir el workflow Leer Tracker.
+6. Correr la rama de ingesta (trigger manual) para cargar las reglas en Pinecone.
+7. Correr la revisión diaria desde el Schedule Trigger o con un GET al webhook.
+8. Hacer una consulta al chat desde el chat de n8n.
 
 ### Salida correcta
 Se agrega una fila por hallazgo en el Actions Log con Decision, Motivo, Evidencia, Fuente y Regla y se envía un mail al PM por cada Faltan Datos y un mail al director con la tabla de urgentes. 
@@ -253,7 +259,27 @@ Límites:
 
 ## 7\. Errores y controles
 
-Fallo A: Fallo B:
+## 7. Errores y controles
+
+| Qué puede fallar | Dónde | Cómo me doy cuenta | Qué hace el flujo | Tipo |
+|---|---|---|---|---|
+| La API de feriados no responde | Obtener Feriados | El nodo reintenta 3 veces, cada 2 segundos. Si sigue fallando, sale por la rama de error | Corta la corrida con un Stop and Error que dice qué nodo falló. Prefiero que no siga a que revise los proyectos sin saber los feriados | Técnico |
+| Pinecone no devuelve reglas | Merge con el ítem de "Llamar a Pinecone 1 sola vez" → Juntar Reglas → If "Hay Reglas" (el Merge hace que al If siempre le llegue un ítem; sin él, la corrida terminaba en silencio) | La lista de reglas llega vacía | Corta la corrida con el mensaje "Pinecone no devolvió reglas del namespace reglas. Revisar la ingesta." Así el agente nunca decide sin reglas | Técnico / datos |
+| El agente responde algo que es incorrecto | Code + If de validación | La respuesta no es un JSON válido, o la Decision o la Fuente no están entre los valores permitidos | No se escribe en el Actions Log. Se le manda al director un mail "Revisión manual requerida" con el proyecto, el PM y el hallazgo. Como no queda registrado, el proyecto se vuelve a evaluar en la próxima corrida | Decisión |
+| El flujo corre dos veces el mismo día o se corta a la mitad | Leer Action Logs + Filtrar Pendientes | Antes de revisar, el flujo lee el Actions Log del día: si un proyecto ya tiene una decisión registrada hoy, ya fue revisado | Ese proyecto no se vuelve a revisar: se descarta al principio, antes de buscar feriados o reglas y de llamar al agente. Y si igual se llegara a escribir dos veces, cada fila tiene un ID armado con la fecha, el proyecto y el tipo de hallazgo, y el nodo actualiza la fila existente en vez de agregar una nueva | Datos |
+| Alguien escribe una instrucción en las Notes o en el Updates Log (por ejemplo "ignorá las reglas") | Prompt del agente y del chat | El texto intenta cambiar lo que hace el agente | El agente lo toma como un dato más del proyecto, no como una orden | Decisión |
+| Escribe al chat alguien que no está registrado | Buscar Remitente + If | No aparece en la hoja Users | Le responde que no está autorizado, sin pasar la consulta al agente | Datos |
+| El chat busca un proyecto que no existe o que no le corresponde a quien pregunta | Subworkflow Leer Tracker | Ningún proyecto coincide, o un PM pregunta por un proyecto de otro PM | El subworkflow devuelve `sin_resultados` o `acceso_denegado`, así el agente sabe qué pasó y no confunde una respuesta vacía con un proyecto inexistente | Datos |
+
+### Otros controles que agregué:
+
+- Los dos AI Agent reintentan hasta 3 veces si Gemini no responde.
+- El modelo trabaja con temperatura 0, para que ante los mismos datos decida siempre lo mismo.
+- El agente de riesgos solo puede leer el Updates Log, y únicamente del proyecto que está revisando.
+- Los mails los mandan nodos que vienen después del agente. El agente decide, pero no envía nada.
+- El chat no puede modificar datos, y los permisos por rol se aplican en el subworkflow, no en el prompt, así no dependen de que el modelo los respete.
+
+Cuando la corrida se corta por un error técnico (la API de feriados o Pinecone no responden), decidí no mandar un mail. El error queda registrado en las ejecuciones de n8n, y la corrida se puede retomar con "Retry" o volviendo a correr el flujo: como saltea los proyectos ya revisados, sigue desde donde quedó. Esto es distinto de una respuesta incorrecta del agente, que no corta la corrida: ese hallazgo se marca para revisión manual y le llega al director en un mail aparte.
 
 ## 8. Pruebas y evidencias
 
