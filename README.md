@@ -94,7 +94,7 @@ Fuentes de entrada:
 Antes de llegar al agente, el flujo hace los chequeos que son simples comparaciones de datos. Se queda con los proyectos que tienen cargada la fecha del próximo milestone (Next Milestone Date), marca los que tienen la fecha vencida o caen en un día feriado, y arma cada hallazgo con la misma estructura sin importar su tipo. También descarta los proyectos que ya se procesaron ese día, para no duplicar trabajo.
 
 ### Por qué hace falta un agente?
-Decidir si un hallazgo es urgente no se puede resolver comparando campos. Depende de analizar lo que dicen las Notes y el Updates Log, que son texto libre escritos por los PMs. Por ejemplo, un milestone vencido no es urgente si el PM ya explicó el atraso en un update reciente, y sí lo es si las notas mencionan un escalamiento o blocker. El agente lee eso textos, consulta el Updates Log del proyecto cuando lo necesita y aplica las reglas en el orden que indica el documento.
+Decidir si un hallazgo es urgente no se puede resolver comparando campos. Depende de analizar lo que dicen las Notes y el Updates Log, que son texto libre escritos por los PMs. Por ejemplo, un milestone vencido no es urgente si el PM ya explicó el atraso en un update reciente, y sí lo es si las notas mencionan un escalamiento o blocker. El agente lee esos textos, consulta el Updates Log del proyecto cuando lo necesita y aplica las reglas en el orden que indica el documento.
 
 ### Workflows:
 
