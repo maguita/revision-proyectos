@@ -90,18 +90,18 @@ Fuentes de entrada:
 - API pública de feriados **ArgentinaDatos** (no requiere autenticación).
 - Documento **REG-GESTION** indexado en Pinecone.
 
-### Que se resuelve sin IA
-Antes de llegar al agente, el flujo hace los chequeos que son simples comparaciones de datos. Se queda con los proyectos que tienen cargada la fecha del proximo mileston (Next Milestone Date), marca los que tienen la fecha vencida o caen en un día feriado, y arma cada hallazgo con la misma estructura sin importar su tipo. También descarta los proyectos que ya se procesaron ese día, para no duplicar trabajo.
+### Qué se resuelve sin IA
+Antes de llegar al agente, el flujo hace los chequeos que son simples comparaciones de datos. Se queda con los proyectos que tienen cargada la fecha del próximo milestone (Next Milestone Date), marca los que tienen la fecha vencida o caen en un día feriado, y arma cada hallazgo con la misma estructura sin importar su tipo. También descarta los proyectos que ya se procesaron ese día, para no duplicar trabajo.
 
-### Porque hace falta un agente?
-Decidir si un hallazgo es urgente no se puede resolver comparando campos. Depende de analizar lo que dicen las Notes y el Updates Log, que son texto libre escritos por los PMs. Por ejemplo, un milestone vencido no es urgente si el PM ya explicó el atraso en un update reciente, y sí lo es si las notas mencionan un escalamiento o blocker. El agente lee eso textos, consulta el Updates Log del proyecto y cuando lo necesita aplicas las reglas en el orden que indica el documento.
+### Por qué hace falta un agente?
+Decidir si un hallazgo es urgente no se puede resolver comparando campos. Depende de analizar lo que dicen las Notes y el Updates Log, que son texto libre escritos por los PMs. Por ejemplo, un milestone vencido no es urgente si el PM ya explicó el atraso en un update reciente, y sí lo es si las notas mencionan un escalamiento o blocker. El agente lee eso textos, consulta el Updates Log del proyecto cuando lo necesita y aplica las reglas en el orden que indica el documento.
 
 ### Workflows:
 
 1. **Revisión Diaria**: flujo principal. Lo dispara el Schedule Trigger todos los días, o un GET al Webhook para correrlo a demanda.
 2. **Ingesta de Reglas**: con un trigger manual, lee el documento REG-GESTION, lo divide en fragmentos y los carga en Pinecone. Se corre a demanda cada vez que cambian las reglas.
-3. **Chat**: lo dispara un mensaje (Chat Trigger de n8n o Webhook POST). Identifica a quien escribe en la hoja Users, rechaza a quien no esta registrado y pasa la consulta a un segundo agente con dos tools: `consultar_proyectos` y `consultar_reglas` (Pinecone).
-4. **Leer Tracker**: subworkflow que usa la tool `consultar_proyectos`. Lee el tracker, aplica los permisos por rol y agrega a cada proyecto la ultima decision del Action Log.
+3. **Chat**: lo dispara un mensaje (Chat Trigger de n8n o Webhook POST). Identifica a quien escribe en la hoja Users, rechaza a quien no está registrado y pasa la consulta a un segundo agente con dos tools: `consultar_proyectos` y `consultar_reglas` (Pinecone).
+4. **Leer Tracker**: subworkflow que usa la tool `consultar_proyectos`. Lee el tracker, aplica los permisos por rol y agrega a cada proyecto la última decisión del Action Log.
 
 ## 4\. Modelo y RAG
 
@@ -139,7 +139,7 @@ Como las preguntas pueden ser distintas cada vez, el agente busca en Pinecone so
 
 ## 5\. Requisitos y puesta en marcha
 
-n8n Cloud, version 3.6.8
+n8n Cloud, versión 3.6.8
 
 ### Credenciales
 1. Google Sheets OAuth2
@@ -155,9 +155,9 @@ n8n Cloud, version 3.6.8
 ### Pasos
 
 1. Hacer una copia de la planilla de ejemplo [Projects Tracker](https://docs.google.com/spreadsheets/d/1ormE5wkiRvZZ8wd32nDkRkULh_JzZFH5b04Xnylqqak/edit?usp=sharing) (File → Make a copy). En la hoja Users, reemplazar los mails por direcciones propias.
-2. Crear en Pinecone un índice de 3072 dimensiones con métrica cosine, sin document schema. Para crear el indice: realizar un POST a `https://api.pinecone.io/indexes` con el header `X-Pinecone-Api-Version: 2026-04`.
+2. Crear en Pinecone un índice de 3072 dimensiones con métrica cosine, sin document schema. Para crear el índice: realizar un POST a `https://api.pinecone.io/indexes` con el header `X-Pinecone-Api-Version: 2026-04`.
 3. Importar los dos workflows en n8n y asignar en cada nodo las credenciales y el índice.
-4. En los nodos de Google Sheets, reemplazar TU_ID_PROJECTS_TRACKER por el ID de a copia de la planilla, y en Download file TU_ID_DOC_REGLAS por el ID del documento de reglas.
+4. En los nodos de Google Sheets, reemplazar TU_ID_PROJECTS_TRACKER por el ID de la copia de la planilla, y en Download file TU_ID_DOC_REGLAS por el ID del documento de reglas.
 5. En la tool consultar_proyectos, elegir el workflow Leer Tracker.
 6. Correr la rama de ingesta (trigger manual) para cargar las reglas en Pinecone.
 7. Correr la revisión diaria desde el Schedule Trigger o con un GET al webhook.
@@ -174,7 +174,7 @@ Si se vuelve a correr el mismo día, no se ejecuta nada para los proyectos ya pr
 ```
 Sos un Project Manager experto y la fecha de hoy es {{$today.toFormat('yyyy-MM-dd')}}.
 
-Vas a recibir un hallazgo detectado en el Projects Tracker y las reglas de gestión que aplican, recuperadas del documento REG-GESTION. Asignale una de estas categorías: "En Curso", "Faltan Datos", "Urgente" o "No Urgente".
+Vas a recibir un hallazgo detectado en él Projects Tracker y las reglas de gestión que aplican, recuperadas del documento REG-GESTION. Asignale una de estas categorías: "En Curso", "Faltan Datos", "Urgente" o "No Urgente".
 
 Cómo decidir:
 - Antes de decidir, consultá el Updates Log del proyecto con la tool Updates Log.
@@ -311,7 +311,7 @@ Vista del workflow completo: [Canvas](capturas/canvas.png)
 
 ## 9. Límites y próxima iteración
 
-### Alcance de esta version 
+### Alcance de esta versión 
 Todo lo descripto en las secciones 3, 4 y 7. Simulado: la salida inválida del agente (T04).
 
 ### Límites conocidos
