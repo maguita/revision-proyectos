@@ -56,7 +56,7 @@ El tiempo de revisión manual crece con cada proyecto que se suma, mientras que 
 
 #### Límite de conveniencia 
 
-Cada proyecto ahorra unos 15 minutos por día (unas 5 horas por mes) y el mantenimiento lleva unas 4 horas por mes. Con un solo proyecto activo el ahorro apenas supera el mantenimiento; desde 2 proyectos conviene. El sistema depende de que los PMs mantengan al día el tracker y el Updates Log, y si las reglas cambian seguido el mantenimiento crece.
+En el escenario planteado, cada proyecto representa un ahorro promedio de 12 minutos por día (4 horas por mes), equivalente a USD 80 mensuales. Considerando un costo operativo de USD 113 por mes, la automatización empieza a convenir a partir de 2 proyectos activos. El sistema depende de que los PMs mantengan al día el tracker y el Updates Log, y si las reglas cambian seguido, el tiempo de mantenimiento puede aumentar.
 
 ## 3\. Arquitectura
 
@@ -114,7 +114,7 @@ Decidir si un hallazgo es urgente no se puede resolver comparando campos. Depend
 
 | Componente | Elección | Motivo |
 |---|---|---|
-| Modelo generativo (agente y chat) | Google Gemini 2.5 Flash con temperatura 0 | Permite utilizar herramientas y durante el desarrollo pude probarlo con los créditos de n8n y una API key propia. |
+| Modelo generativo (agente y chat) | Google Gemini 2.5 Flash con temperatura 0 | Permite utilizar herramientas y durante el desarrollo pude probarlo con los créditos de n8n y una API key propia. Utilicé temperatura 0 para reducir la variabilidad de las respuestas. |
 | Embeddings (agente y chat) | `models/gemini-embedding-001` (3072 dimensiones) | Usa el mismo proveedor y las mismas credenciales que el modelo |
 | Vector store | Pinecone, índice `reglas-gestion`, namespace `reglas` | Configuración rápida y memoria persistente |
 
@@ -280,7 +280,7 @@ Límites:
 ### Otros controles que agregué:
 
 - Los dos AI Agent reintentan hasta 3 veces si Gemini no responde.
-- El modelo trabaja con temperatura 0, para que ante los mismos datos decida siempre lo mismo.
+- El modelo trabaja con temperatura 0 para reducir la variabilidad de las respuestas y favorecer decisiones consistentes ante los mismos datos.
 - El agente de riesgos solo puede leer el Updates Log, y únicamente del proyecto que está revisando.
 - Los mails los mandan nodos que vienen después del agente. El agente decide, pero no envía nada.
 - El chat no puede modificar datos, y los permisos por rol se aplican en el subworkflow, no en el prompt, así no dependen de que el modelo los respete.
