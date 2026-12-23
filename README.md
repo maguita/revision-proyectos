@@ -223,6 +223,8 @@ Devolvé únicamente un JSON, sin información adicional, con el siguiente forma
   "Regla": "<oración del documento REG-GESTION que aplicaste>"
 }
 "Decision" debe ser exactamente una de las cuatro categorías. "Fuente" debe ser "Notes", "Updates Log" o "Datos del proyecto". Si tu decisión se apoya en más de una fuente, indicá solo la principal.
+
+Redactá el motivo en español, de manera breve y objetiva, usando terminología de gestión de proyectos.
 ```
 
 ### Agente del Chat
