@@ -44,11 +44,11 @@ Escenario base: 30 proyectos activos, 5 PMs con 6 proyectos cada uno, revisión 
 | Revisión humana que sigue haciendo falta | PMs 50 min/día \+ director 40 min/día \= 1,5 h/día × 20 días | 30 h/mes |
 | Horas liberadas | 150 − 30 | 120 h/mes |
 | Valor del tiempo liberado | 120 h × USD 20 | USD 2.400/mes |
-| Costo operativo | 4 h de mantenimiento (USD 80\) \+ n8n Cloud Starter (USD 28). Gemini y Pinecone dentro de sus planes gratuitos | USD 108/mes |
-| Beneficio neto | 2.400 − 108  | USD 2.292/mes |
+| Costo operativo | 4 h de mantenimiento (USD 80) \+ n8n Cloud Starter (USD 28) + Gemini (USD 5). Pinecone dentro de sus planes gratuitos | USD 113/mes |
+| Beneficio neto | 2.400 − 113  | USD 2.287/mes |
 | Inversión inicial | 8 h de construcción × USD 20 | USD 160 (se recupera en la primera semana) |
-| ROI a 6 meses | \[(6 × 2.400) − (160 \+ 6 × 108)\] ÷ (160 \+ 6 × 108\) × 100 | 1.682 % |
-| Escenario desfavorable | La revisión humana lleva el doble (3 h/día): se liberan 90 h/mes | 1.237 % |
+| ROI a 6 meses | \[(6 × 2.400) − (160 \+ 6 × 113)\] ÷ (160 \+ 6 × 113\) × 100 | 1.618 % |
+| Escenario desfavorable | La revisión humana lleva el doble (3 h/día): se liberan 90 h/mes | 1.189 % |
 
 #### Por qué escala mejor
 
@@ -114,7 +114,7 @@ Decidir si un hallazgo es urgente no se puede resolver comparando campos. Depend
 
 | Componente | Elección | Motivo |
 |---|---|---|
-| Modelo generativo (agente y chat) | Google Gemini 2.5 Flash con temperatura 0 | Plan gratuito suficiente para el volumen. Con temperatura 0 responde siempre igual ante los mismos datos |
+| Modelo generativo (agente y chat) | Google Gemini 2.5 Flash con temperatura 0 | Permite utilizar herramientas y durante el desarrollo pude probarlo con los créditos de n8n y una API key propia. |
 | Embeddings (agente y chat) | `models/gemini-embedding-001` (3072 dimensiones) | Usa el mismo proveedor y las mismas credenciales que el modelo |
 | Vector store | Pinecone, índice `reglas-gestion`, namespace `reglas` | Configuración rápida y memoria persistente |
 
@@ -123,7 +123,7 @@ Evalué correr un modelo local con Ollama en un servidor propio. Era viable, per
 
 - Disponibilidad (criterio principal): la revisión corre todos los días y el chat tiene que responder a cualquier hora. Con un modelo local eso depende de que el servidor esté encendido, con más costo de mantenimiento y soporte. Con Gemini y n8n Cloud el sistema está disponible sin infraestructura propia.
 - Privacidad: era lo que más me preocupaba, porque el tracker tiene datos de clientes. Lo resolví minimizando lo que llega al modelo: el chat lee el tracker a través de un subworkflow que saca Customer Name, Dev y QA, y los agentes trabajan con el Project ID. Siguen llegando los nombres de los PMs y los que aparecen en las Notes y en el Updates Log. La exposición por consulta no cambia con el volumen, pero la cantidad total de datos que procesa el proveedor sí crece con más proyectos y más consultas.
-- Costo: el volumen es bajo y entra en el plan gratuito de Gemini. Un servidor con capacidad para correr el modelo y garantizar disponibilidad sería más caro.
+- Costo:durante el desarrollo utilicé los créditos de IA de n8n y la cuota gratuita de Gemini con una API key propia. Para una operación diaria, estimo un costo bajo de consumo del modelo, que igualmente incluí en el cálculo del ROI. Un servidor propio con capacidad para correr el modelo y garantizar su disponibilidad tendría costos de infraestructura y mantenimiento.
 - Latencia: no es crítica. La revisión diaria no espera a nadie y en el chat unos segundos son aceptables.
 - Dependencia del proveedor: el sistema depende de que Gemini esté disponible. En las pruebas respondió una vez con error por alta demanda; por eso los dos nodos AI Agent tienen Retry On Fail y reintentan hasta 3 veces antes de fallar. Como ni la revisión ni las consultas son críticas al minuto, acepto esa dependencia.
 
