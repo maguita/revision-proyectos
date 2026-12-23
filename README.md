@@ -169,8 +169,8 @@ n8n Cloud, versión 3.6.8
 3. Crear en Pinecone un índice de 3072 dimensiones con métrica cosine, sin document schema. Para crear el índice: realizar un POST a `https://api.pinecone.io/indexes` con el header `X-Pinecone-Api-Version: 2026-04`.
 4. Abrir los dos archivos JSON que contienen los workflows en un editor de texto y usar buscar y reemplazar (reemplazar todo):
    - `TU_ID_PROJECTS_TRACKER` por el ID de la copia de la planilla (en los dos archivos).
-   - `TU_ID_DOC_REGLAS` por el ID del documento de reglas (solo en consulta-agente-rag.json). \n
-   (El ID es la parte de la URL entre `/d/` y `/edit`.)
+   - `TU_ID_DOC_REGLAS` por el ID del documento de reglas (solo en consulta-agente-rag.json). <br>
+   El ID es la parte de la URL entre `/d/` y `/edit`.
 5. Importar los dos workflows en n8n y asignar en cada nodo las credenciales y el índice.
 6. En los nodos de Google Sheets de ambos workflows, reemplazar TU_ID_PROJECTS_TRACKER por el ID de la copia de la planilla y verificar que esté seleccionada la hoja correspondiente (Projects, Updates Log, Actions Log o Users). En el nodo Download file, reemplazar TU_ID_DOC_REGLAS por el ID del documento de reglas.
 7. En la tool consultar_proyectos, elegir el workflow Leer Tracker.
