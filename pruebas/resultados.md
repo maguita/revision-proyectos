@@ -2,6 +2,8 @@
 
 Todas las pruebas fueron ejecutadas, salvo T04, que es simulada y forcé la condición a mano.
 
+**Entorno de pruebas**: n8n Cloud 3.6.8, Google Sheets con datos de ejemplo, Google Gemini y Pinecone.
+
 | ID | Caso | Resultado esperado | Resultado observado | Enlaces a evidencia |
 |---|---|---|---|---|
 | T01 | Corrida completa: correr la revisión diaria con los datos de ejemplo de la planilla. | Una decisión por hallazgo en el Actions Log, mail al PM y mail al director. | 11 filas (7 Urgente, 1 En Curso, 2 Faltan Datos, 1 No Urgente). PRJ-010 (Closed) y PRJ-013 (milestone futuro) no generaron fila. Llegaron los mails a los PMs y al director. | [Ejecución en n8n](../capturas/T01-ejecucion.png), [Actions Log](../capturas/T01-actions-log.png) |
