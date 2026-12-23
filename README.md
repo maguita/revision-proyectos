@@ -108,7 +108,7 @@ Decidir si un hallazgo es urgente no se puede resolver comparando campos. Depend
 
 ### Workflows:
 
-1. **Revisión Diaria**: flujo principal. Lo dispara el Schedule Trigger todos los días, o un GET al Webhook para correrlo a demanda.
+1. **Revisión Diaria**: flujo principal. Lo dispara el Schedule Trigger de lunes a viernes, o un GET al Webhook para correrlo a demanda.
 2. **Ingesta de Reglas**: con un trigger manual, lee el documento REG-GESTION, lo divide en fragmentos y los carga en Pinecone. Se corre a demanda cada vez que cambian las reglas.
 3. **Chat**: lo dispara un mensaje (Chat Trigger de n8n o Webhook POST). Identifica a quien escribe en la hoja Users, rechaza a quien no está registrado y pasa la consulta a un segundo agente con dos tools: `consultar_proyectos` y `consultar_reglas` (Pinecone).
 4. **Leer Tracker**: subworkflow que usa la tool `consultar_proyectos`. Lee el tracker, aplica los permisos por rol y agrega a cada proyecto la última decisión del Actions Log.
@@ -124,7 +124,7 @@ Decidir si un hallazgo es urgente no se puede resolver comparando campos. Depend
 ### Local vs. Nube
 Evalué correr un modelo local con Ollama en un servidor propio. Era viable, pero elegí la nube por estos motivos:
 
-- Disponibilidad (criterio principal): la revisión corre todos los días y el chat tiene que responder a cualquier hora. Con un modelo local eso depende de que el servidor esté encendido, con más costo de mantenimiento y soporte. Con Gemini y n8n Cloud el sistema está disponible sin infraestructura propia.
+- Disponibilidad (criterio principal): la revisión corre de lunes a viernes y el chat tiene que responder a cualquier hora. Con un modelo local eso depende de que el servidor esté encendido, con más costo de mantenimiento y soporte. Con Gemini y n8n Cloud el sistema está disponible sin infraestructura propia.
 - Privacidad: era lo que más me preocupaba, porque el tracker tiene datos de clientes. Lo resolví minimizando lo que llega al modelo: el chat lee el tracker a través de un subworkflow que saca Customer Name, Dev y QA, y los agentes trabajan con el Project ID. Siguen llegando los nombres de los PMs y los que aparecen en las Notes y en el Updates Log. La exposición por consulta no cambia con el volumen, pero la cantidad total de datos que procesa el proveedor sí crece con más proyectos y más consultas.
 - Costo: durante el desarrollo utilicé los créditos de IA de n8n y la cuota gratuita de Gemini con una API key propia. Para una operación diaria, estimo un costo bajo de consumo del modelo, que igualmente incluí en el cálculo del ROI. Un servidor propio con capacidad para correr el modelo y garantizar su disponibilidad tendría costos de infraestructura y mantenimiento.
 - Latencia: no es crítica. La revisión diaria no espera a nadie y en el chat unos segundos son aceptables.
