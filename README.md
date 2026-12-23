@@ -54,7 +54,8 @@ Escenario base: 30 proyectos activos, 5 PMs con 6 proyectos cada uno, revisión 
 
 #### Por qué escala mejor
 
-El tiempo de revisión manual crece con cada proyecto que se suma, mientras que el workflow tarda casi lo mismo con 10 proyectos que con 40. Además de los chequeos simples (milestones vencidos o en feriado), el agente lee las Notes y el Updates Log y distingue un atraso ya explicado de uno que necesita atención, algo que en una revisión rápida se puede pasar por alto.
+El tiempo de revisión manual crece con cada proyecto que se suma. Con la automatización, también aumentan los datos que procesa el workflow, pero los PMs y el director pueden concentrar su tiempo en los hallazgos que requieren atención, en lugar de revisar todos los proyectos.
+Además de los chequeos simples (milestones vencidos o en feriado), el agente lee las Notes y el Updates Log y distingue un atraso ya explicado de uno que necesita atención, algo que en una revisión rápida se puede pasar por alto.
 
 #### Límite de conveniencia 
 
@@ -326,6 +327,7 @@ Todo lo descripto en las secciones 3, 4 y 7. Simulado: la salida inválida del a
 - La memoria del chat es la de n8n (Simple Memory): se pierde al reiniciar y durante las pruebas guardó una respuesta vieja que el modelo repetía. Para producción: memoria persistente (por ejemplo Postgres) con expiración.
 - Los proyectos sin hallazgo (en las pruebas, PRJ-010 y PRJ-013) nunca quedan en el Actions Log, así que pasan Filtrar Pendientes en cada corrida. No llegan al agente, pero la API de feriados y Pinecone se consultan igual aunque el resto ya esté revisado.
 - El fallback del chat dice "contactá al director del área" también cuando quien pregunta es el director.
+- Para las pruebas del chat, la identificación del usuario se realiza mediante un número fijo en el Chat Trigger de n8n o el número recibido en el webhook. En producción sería necesario validar la identidad del remitente antes de aplicar los permisos por rol.
 
 ### Próxima iteración y cómo la verificaría
 
