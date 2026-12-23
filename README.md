@@ -2,7 +2,7 @@
 
 Autora: Magali Ickowicz \| Comisión: 97435 \| Versión 1.0
 
-Automatización en n8n que revisa todos los días el Projects Tracker (Google Sheets), detecta riesgos, registra cada decisión y envía los hallazgos por mail. Además, los usuarios autorizados pueden consultar por chat el estado de los proyectos y las reglas.
+Automatización en n8n que revisa de lunes a viernes el Projects Tracker (Google Sheets), detecta riesgos, registra cada decisión y envía los hallazgos por mail. Además, los usuarios autorizados pueden consultar por chat el estado de los proyectos y las reglas.
 
 ## 1\. Problema y Alcance
 
@@ -29,7 +29,7 @@ El área de gestión de proyectos registra sus proyectos en una planilla con dos
 - Si a un proyecto le faltan datos, el PM recibe un mail y los completa en el tracker.  
 - Si un hallazgo es urgente, el director recibe el mail al final de la corrida y decide qué hacer.  
 - Si en el chat preguntan algo que no está en el tracker, ni en las reglas o excede el dominio, el asistente responde que no tiene esa información y deriva al director del área.
-- Si el formato de la respuesta del agente no es válido, se manda al director un mail con subject "Revisión manual requerida" con el código de proyecto, el PM y el hallazgo, y el proyecto se vuelve a evaluar en la próxima corrida.
+- Si el formato de la respuesta del agente no es válido, se manda al director un mail con subject "Revisión manual: respuesta inválida del agente" con el código de proyecto, el PM y el hallazgo, y el proyecto se vuelve a evaluar en la próxima corrida.
 
 ## 2\. Caso de negocio y ROI
 
@@ -126,7 +126,7 @@ Evalué correr un modelo local con Ollama en un servidor propio. Era viable, per
 
 - Disponibilidad (criterio principal): la revisión corre todos los días y el chat tiene que responder a cualquier hora. Con un modelo local eso depende de que el servidor esté encendido, con más costo de mantenimiento y soporte. Con Gemini y n8n Cloud el sistema está disponible sin infraestructura propia.
 - Privacidad: era lo que más me preocupaba, porque el tracker tiene datos de clientes. Lo resolví minimizando lo que llega al modelo: el chat lee el tracker a través de un subworkflow que saca Customer Name, Dev y QA, y los agentes trabajan con el Project ID. Siguen llegando los nombres de los PMs y los que aparecen en las Notes y en el Updates Log. La exposición por consulta no cambia con el volumen, pero la cantidad total de datos que procesa el proveedor sí crece con más proyectos y más consultas.
-- Costo:durante el desarrollo utilicé los créditos de IA de n8n y la cuota gratuita de Gemini con una API key propia. Para una operación diaria, estimo un costo bajo de consumo del modelo, que igualmente incluí en el cálculo del ROI. Un servidor propio con capacidad para correr el modelo y garantizar su disponibilidad tendría costos de infraestructura y mantenimiento.
+- Costo: durante el desarrollo utilicé los créditos de IA de n8n y la cuota gratuita de Gemini con una API key propia. Para una operación diaria, estimo un costo bajo de consumo del modelo, que igualmente incluí en el cálculo del ROI. Un servidor propio con capacidad para correr el modelo y garantizar su disponibilidad tendría costos de infraestructura y mantenimiento.
 - Latencia: no es crítica. La revisión diaria no espera a nadie y en el chat unos segundos son aceptables.
 - Dependencia del proveedor: el sistema depende de que Gemini esté disponible. En las pruebas respondió una vez con error por alta demanda; por eso los dos nodos AI Agent tienen Retry On Fail y reintentan hasta 3 veces antes de fallar. Como ni la revisión ni las consultas son críticas al minuto, acepto esa dependencia.
 
