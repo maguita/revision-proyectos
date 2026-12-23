@@ -173,13 +173,12 @@ n8n Cloud, versión 3.6.8
      
    El ID es la parte de la URL entre `/d/` y `/edit`.
 5. Importar los dos workflows en n8n y asignar en cada nodo las credenciales y el índice.
-6. En los nodos de Google Sheets de ambos workflows, reemplazar TU_ID_PROJECTS_TRACKER por el ID de la copia de la planilla y verificar que esté seleccionada la hoja correspondiente (Projects, Updates Log, Actions Log o Users). En el nodo Download file, reemplazar TU_ID_DOC_REGLAS por el ID del documento de reglas.
-7. Publicar el workflow Leer Tracker (botón Publish)
-8. En el workflow principal: en la rama del chat actualizar la tool consultar_proyectos, elegir el workflow Leer Tracker.
-9. En el workflow principal, correr la rama de ingesta (trigger manual) para cargar las reglas en Pinecone.
-10. En el workflow principal, correr la revisión diaria desde el Schedule Trigger o con un GET al webhook.
-11. En el workflow principal: hacer una consulta al chat desde el chat de n8n.
-12. Para dejarlo funcionando de forma automática, publicar el workflow principal.
+6. Publicar el workflow Leer Tracker (botón Publish)
+7. En el workflow principal: en la rama del chat actualizar la tool consultar_proyectos, elegir el workflow Leer Tracker.
+8. En el workflow principal, correr la rama de ingesta (trigger manual) para cargar las reglas en Pinecone.
+9.  En el workflow principal, correr la revisión diaria desde el Schedule Trigger o con un GET al webhook.
+10.  En el workflow principal: hacer una consulta al chat desde el chat de n8n.
+11.  Para dejarlo funcionando de forma automática, publicar el workflow principal.
 
 ### Salida correcta
 Se agrega una fila por hallazgo en el Actions Log con Decision, Motivo, Evidencia, Fuente y Regla y se envía un mail al PM por cada Faltan Datos y un mail al director con la tabla de urgentes. 
