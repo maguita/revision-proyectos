@@ -293,7 +293,7 @@ Cuando la corrida se corta por un error técnico (la API de feriados o Pinecone 
 
 ## 8. Pruebas y evidencias
 
-Realicé 12 pruebas para verificar el funcionamiento de la revisión diaria, la actualización de las reglas mediante RAG, el manejo de errores, la prevención de duplicados y las respuestas del chat.
+Realicé 13 pruebas para verificar el funcionamiento de la revisión diaria, la actualización de las reglas mediante RAG, el manejo de errores, la prevención de duplicados y las respuestas del chat.
 
 El detalle de cada prueba, incluyendo el resultado esperado, el resultado observado y las capturas, está disponible en [pruebas/resultados.md](pruebas/resultados.md).
 
